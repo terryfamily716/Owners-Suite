@@ -312,6 +312,24 @@
   .dots b.on { background: #f0d59a; }
 
 
+
+  /* owner standing at the windows */
+  .owner-figure {
+    position: absolute;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    height: min(58vh, 520px);
+    z-index: 7;
+    pointer-events: none;
+    filter: drop-shadow(0 14px 16px rgba(0,0,0,.55));
+  }
+  .owner-figure img {
+    height: 100%;
+    width: auto;
+    display: block;
+  }
+
   /* commissioner's desk */
   .commissioner-desk {
     position: absolute;
@@ -792,6 +810,12 @@
     }
 
 
+
+    .owner-figure {
+      height: min(42vh, 340px);
+      bottom: 86px;
+    }
+
     .commissioner-desk {
       width: min(300px, 72vw);
       height: 190px;
@@ -948,21 +972,8 @@
       </div>
     </section>
 
-    <div class="commissioner-desk" aria-label="Commissioner's desk">
-      <div class="exec-chair" aria-hidden="true">
-        <div class="exec-chair-back"></div>
-        <div class="exec-chair-seat"></div>
-      </div>
-      <div class="desk-body">
-        <div class="desk-top"></div>
-        <div class="desk-front">
-          <span class="desk-drawer"></span>
-          <span class="desk-drawer"></span>
-          <span class="desk-drawer"></span>
-        </div>
-        <div class="desk-leg left"></div>
-        <div class="desk-leg right"></div>
-      </div>
+    <div class="owner-figure" role="img" aria-label="A man in a tailored suit standing with his back to the viewer, looking out the windows at the open stadium field">
+      <img src="assets/owner-standing.png" alt="">
     </div>
 
     <div class="trophy" role="img" aria-label="Lombardi Trophy on a blank pedestal">
