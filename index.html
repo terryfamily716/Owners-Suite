@@ -317,16 +317,18 @@
   .owner-figure {
     position: absolute;
     left: 50%;
-    bottom: 72px;
+    bottom: 0;
     transform: translateX(-50%);
-    height: min(58vh, 520px);
+    width: min(18.5vh, 166px);
+    height: min(33vh, 296px);
+    overflow: hidden;
     z-index: 7;
     pointer-events: none;
     filter: drop-shadow(0 14px 16px rgba(0,0,0,.55));
   }
   .owner-figure img {
-    height: 100%;
-    width: auto;
+    width: 100%;
+    height: auto;
     display: block;
   }
 
@@ -819,8 +821,9 @@
 
 
     .owner-figure {
-      height: min(42vh, 340px);
-      bottom: 86px;
+      width: min(13.4vh, 108px);
+      height: min(24vh, 196px);
+      bottom: 0;
     }
 
     .commissioner-desk {
