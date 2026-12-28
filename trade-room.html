@@ -201,38 +201,6 @@
     line-height: 1.3;
   }
 
-  /* small side window */
-  .side-window {
-    position: absolute; right: 36px; top: 22px;
-    width: 230px; height: 132px; z-index: 6;
-    padding: 8px;
-    background: linear-gradient(180deg, #6a4a28, #3a2414);
-    border-radius: 8px 8px 3px 3px;
-    box-shadow: inset 0 0 0 2px #c9a15b, 0 12px 22px rgba(0,0,0,.5);
-  }
-  .side-window .glass {
-    position: relative; height: 100%;
-    background: #05070c url("assets/stadium-view.jpg") center 46% / cover no-repeat;
-    border: 1px solid #1a100c;
-    overflow: hidden;
-  }
-  .side-window .glass::before,
-  .side-window .glass::after {
-    content: ""; position: absolute; background: linear-gradient(90deg, #2a1c12, #5a3c22, #2a1c12);
-    box-shadow: 0 0 0 1px rgba(201,161,91,.35);
-  }
-  .side-window .glass::before { top: 0; bottom: 0; left: 50%; width: 6px; transform: translateX(-50%); }
-  .side-window .glass::after { left: 0; right: 0; top: 48%; height: 5px; }
-  .side-window .sheen {
-    position: absolute; inset: 8px; pointer-events: none;
-    background: linear-gradient(115deg, rgba(255,255,255,.10) 0 10%, transparent 22%);
-  }
-  .window-caption {
-    position: absolute; left: 0; right: 0; bottom: -20px;
-    text-align: center; font-size: 10px; letter-spacing: .14em;
-    text-transform: uppercase; color: rgba(240,213,154,.7);
-  }
-
   .chamber-title {
     position: relative; z-index: 7;
     text-align: center;
@@ -435,9 +403,9 @@
   /* ---------- trade block wall board ---------- */
   .block-board {
     position: relative; z-index: 9;
-    width: min(860px, calc(100% - 540px));
-    margin: 10px auto 0;
-    padding: 8px 10px 10px;
+    width: auto;
+    margin: 10px 28px 0 188px;
+    padding: 6px 8px 8px;
     background:
       linear-gradient(180deg, rgba(255,220,170,.08), transparent 30%),
       linear-gradient(180deg, #2c1b12, #1a100b);
@@ -453,15 +421,15 @@
   }
   .block-head h3 {
     margin: 0;
-    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    font-size: 16px; letter-spacing: .18em; text-transform: uppercase;
     color: var(--brass-light); font-weight: 600;
   }
   .block-head p {
     margin: 0;
-    font-size: 11px; color: #e6d3ae; letter-spacing: .02em;
+    font-size: 13px; color: #e6d3ae; letter-spacing: .02em;
   }
   .block-scroll {
-    max-height: 250px;
+    max-height: 390px;
     overflow-x: hidden;
     overflow: auto;
     padding: 2px;
@@ -478,8 +446,8 @@
     display: block;
     width: 100%;
     text-align: left;
-    min-height: 58px;
-    padding: 5px 6px 6px;
+    min-height: 64px;
+    padding: 5px 7px 5px;
     border-radius: 2px;
     border: 1px solid rgba(201,161,91,.42);
     background:
@@ -490,20 +458,20 @@
   }
   .block-card .team {
     display: block;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
     color: #5a3a16;
     border-bottom: 1px solid rgba(138,106,50,.35);
-    padding-bottom: 2px;
-    margin-bottom: 3px;
+    padding-bottom: 1px;
+    margin-bottom: 2px;
     white-space: nowrap;
   }
   .block-card .yours-tag {
     display: inline-block;
     margin-left: 4px;
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: .08em;
     background: #6b2424;
     color: #ffecec;
@@ -515,15 +483,14 @@
     margin: 0; padding: 0; list-style: none;
   }
   .block-card li {
-    font-size: 10px;
-    line-height: 1.25;
+    font-size: 13px;
+    line-height: 1.15;
     color: #2c1c12;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow: visible;
   }
   .block-card .empty {
-    font-size: 10px;
+    font-size: 13px;
     font-style: italic;
     color: #6a5134;
   }
@@ -649,7 +616,6 @@
 
   @media (max-width: 1100px) {
     .stage { width: min(980px, calc(100% - 180px)); grid-template-columns: 160px minmax(0, 1fr) 160px; }
-    .side-window { width: 200px; height: 122px; right: 18px; }
     .door-link { left: 12px; width: 112px; }
     .door { width: 96px; }
     .chamber-title { padding-left: 140px; padding-right: 220px; }
@@ -677,12 +643,6 @@
     .door { width: 78px; }
     .door-caption { display: none; }
     .door-link { height: 104px; }
-
-    .side-window {
-      right: 10px; top: 12px;
-      width: 132px; height: 82px;
-    }
-    .window-caption { display: none; }
 
     .chamber-title { padding: 122px 16px 0; }
     .chamber-title p.kicker { margin-bottom: 2px; }
@@ -727,14 +687,16 @@
     .proposal.offer, .proposal.counter { transform: none; }
     .pedestal, .pedestal-foot { display: none; }
     .block-board {
-      width: calc(100% - 20px);
-      margin-top: 8px;
+      width: auto;
+      margin: 8px 10px 0;
       padding: 7px 8px 8px;
     }
     .block-head { flex-direction: column; gap: 2px; }
-    .block-scroll { max-height: 268px; }
+    .block-scroll { max-height: 340px; }
     .block-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .block-card { min-height: 62px; }
+    .block-card { min-height: 72px; }
+    .block-card .team { font-size: 14px; }
+    .block-card li, .block-card .empty { font-size: 13px; }
     .chamber { height: auto; min-height: calc(100vh - 54px); overflow: visible; }
   }
 
@@ -774,12 +736,6 @@
       </span>
       <span class="door-caption">Return to the suite</span>
     </a>
-
-    <div class="side-window" role="img" aria-label="Small side window onto the night stadium">
-      <div class="glass"></div>
-      <div class="sheen"></div>
-      <div class="window-caption">Side window</div>
-    </div>
 
     <div class="chamber-title">
       <p class="kicker">Side chamber · 32-team league</p>
@@ -1062,7 +1018,7 @@
             var ul = document.createElement("ul");
             data.players.forEach(function (p) {
               var li = document.createElement("li");
-              li.textContent = shortName(p);
+              li.textContent = p;
               li.title = p;
               ul.appendChild(li);
             });
