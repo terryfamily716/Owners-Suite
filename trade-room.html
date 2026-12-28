@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner's Suite — Trade Room Mockup</title>
+<style>
+  :root {
+    --wood-dark: #1c100b;
+    --wood: #3a2216;
+    --wood-mid: #4e2f1d;
+    --brass: #c9a15b;
+    --brass-light: #f0d59a;
+    --cream: #f4ead6;
+    --ink: #1a120c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    color: var(--cream);
+    background: #0c0806;
+  }
+  button, a { font-family: inherit; }
+
+  /* ---------- top bar, matched to the main suite ---------- */
+  .bar {
+    position: relative; z-index: 20;
+    min-height: 54px;
+    display: flex; align-items: center; gap: 16px;
+    padding: 8px 18px;
+    background:
+      linear-gradient(180deg, rgba(255,220,160,.08), transparent 40%),
+      linear-gradient(90deg, #1a0e09, #3b2416 30%, #2a180f 70%, #160c08);
+    border-bottom: 2px solid #8a6a32;
+    box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .brand h1 {
+    margin: 0; font-size: 22px; letter-spacing: .14em; font-weight: 600;
+    color: var(--brass-light); text-transform: uppercase;
+    text-shadow: 0 1px 0 #000;
+  }
+  .season {
+    font-size: 13px; letter-spacing: .08em; color: #e6d3ae;
+    border-left: 1px solid rgba(201,161,91,.5); padding-left: 12px;
+    white-space: nowrap;
+  }
+  .room-name {
+    margin-left: auto;
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: #e6d3ae;
+  }
+  .return-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+    border: 1px solid #e6c98a;
+    background: linear-gradient(180deg, #f0d59a, #b8893e);
+    color: #2a1a0c; font-weight: 700; letter-spacing: .04em;
+    padding: 8px 14px; border-radius: 4px; font-size: 13px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 4px 10px rgba(0,0,0,.35);
+    white-space: nowrap;
+  }
+  .return-link:hover { filter: brightness(1.06); }
+  .return-link:focus-visible, .door-link:focus-visible, button:focus-visible {
+    outline: 2px solid #fff1c4; outline-offset: 3px;
+  }
+
+  /* ---------- side chamber ---------- */
+  .chamber {
+    position: relative;
+    min-height: calc(100vh - 54px);
+    height: calc(100vh - 54px);
+    overflow: hidden;
+    background: #120c09;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-wall {
+    position: absolute; inset: 0 0 34% 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 92px),
+      repeating-linear-gradient(90deg, rgba(255,220,170,.045) 0 1px, transparent 1px 8px),
+      linear-gradient(180deg, #2a1a12 0%, #3a2418 38%, #24160f 100%);
+  }
+  .panel-wall::before {
+    content: "";
+    position: absolute; inset: 18px 18px 12px;
+    border: 1px solid rgba(201,161,91,.22);
+    pointer-events: none;
+    box-shadow: inset 0 0 80px rgba(0,0,0,.28);
+  }
+  .wainscot {
+    position: absolute; left: 0; right: 0; bottom: 32%; height: 18px;
+    background: linear-gradient(180deg, #6a4a28, #3a2414);
+    border-top: 1px solid #c9a15b;
+    border-bottom: 2px solid #1a0e09;
+    box-shadow: 0 8px 16px rgba(0,0,0,.35);
+    z-index: 2;
+  }
+  .floor {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 34%;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,210,150,.04) 0 1px, transparent 1px 70px),
+      linear-gradient(180deg, #3a2416, #1a0e09 70%, #0e0907);
+    z-index: 1;
+  }
+  .floor::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, transparent 0 28px, rgba(0,0,0,.22) 28px 30px);
+    opacity: .7;
+  }
+  .rug {
+    position: absolute; left: 50%; bottom: 4%;
+    width: min(980px, 72vw); height: 22%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(122, 62, 36, .55), rgba(58, 28, 18, .72) 62%, rgba(28, 14, 10, .2) 78%, transparent 80%);
+    box-shadow: inset 0 0 0 2px rgba(201,161,91,.22), inset 0 0 0 10px rgba(40,18,12,.35);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .lamp-glow {
+    position: absolute; left: 50%; top: 0; width: min(780px, 80vw); height: 70%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,196,110,.28), rgba(255,170,70,.08) 42%, transparent 70%);
+    pointer-events: none; z-index: 2;
+  }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background:
+      radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0,0,0,.45) 100%),
+      linear-gradient(90deg, rgba(0,0,0,.35), transparent 12%, transparent 88%, rgba(0,0,0,.35));
+  }
+
+  .sconce {
+    position: absolute; width: 18px; height: 46px; z-index: 6;
+    border-radius: 3px 3px 8px 8px;
+    background: linear-gradient(180deg, #f6e2b0, #c9a15b 40%, #6d4a22);
+    box-shadow: 0 0 18px 8px rgba(255, 196, 110, .45), 0 0 46px 16px rgba(255, 170, 70, .18);
+  }
+  .sconce::after {
+    content: ""; position: absolute; left: 50%; top: 8px; width: 8px; height: 14px;
+    transform: translateX(-50%); border-radius: 50%;
+    background: #fff6d8; box-shadow: 0 0 10px #ffe7a8;
+  }
+  .sconce.left { left: 22%; top: 28px; }
+  .sconce.right { right: 8%; top: 28px; }
+
+  /* return door, same arched door as the suite's trade-room door */
+  .door-link {
+    position: absolute; left: 28px; top: 64px; bottom: 28%;
+    width: 132px; z-index: 8;
+    display: flex; flex-direction: column; align-items: center;
+    text-decoration: none; color: var(--brass-light);
+  }
+  .door {
+    width: 112px; flex: 1; position: relative;
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,.55));
+  }
+  .door-frame {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #6a4a28, #3a2414);
+    border-radius: 60px 60px 4px 4px;
+    box-shadow: inset 0 0 0 2px #c9a15b;
+  }
+  .door-leaf {
+    position: absolute; inset: 8px 8px 0;
+    border-radius: 52px 52px 2px 2px;
+    background:
+      linear-gradient(90deg, rgba(255,220,170,.08), transparent 30%, rgba(0,0,0,.25)),
+      linear-gradient(180deg, #5a341f, #3b2114 55%, #2a160e);
+    border: 1px solid #8a6234;
+    overflow: hidden;
+  }
+  .door-leaf::before, .door-leaf::after {
+    content: ""; position: absolute; left: 14px; right: 14px;
+    border: 1px solid rgba(201,161,91,.45);
+    border-radius: 3px;
+  }
+  .door-leaf::before { top: 52px; height: 36%; }
+  .door-leaf::after { top: calc(52px + 36% + 14px); bottom: 18px; }
+  .knob {
+    position: absolute; right: 16px; top: 58%;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff1c4, #c9a15b 55%, #7a5724);
+    box-shadow: 0 0 6px rgba(240,213,154,.6);
+  }
+  .plaque {
+    position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
+    background: linear-gradient(180deg, #f0d59a, #b8893e);
+    color: #2a1a0c; font-size: 9px; letter-spacing: .08em; font-weight: 700;
+    padding: 3px 7px; border-radius: 2px; white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  .door-caption {
+    margin-top: 8px; text-align: center; font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--brass-light);
+    line-height: 1.3;
+  }
+
+  /* small side window */
+  .side-window {
+    position: absolute; right: 36px; top: 22px;
+    width: 230px; height: 132px; z-index: 6;
+    padding: 8px;
+    background: linear-gradient(180deg, #6a4a28, #3a2414);
+    border-radius: 8px 8px 3px 3px;
+    box-shadow: inset 0 0 0 2px #c9a15b, 0 12px 22px rgba(0,0,0,.5);
+  }
+  .side-window .glass {
+    position: relative; height: 100%;
+    background: #05070c url("assets/stadium-view.jpg") center 46% / cover no-repeat;
+    border: 1px solid #1a100c;
+    overflow: hidden;
+  }
+  .side-window .glass::before,
+  .side-window .glass::after {
+    content: ""; position: absolute; background: linear-gradient(90deg, #2a1c12, #5a3c22, #2a1c12);
+    box-shadow: 0 0 0 1px rgba(201,161,91,.35);
+  }
+  .side-window .glass::before { top: 0; bottom: 0; left: 50%; width: 6px; transform: translateX(-50%); }
+  .side-window .glass::after { left: 0; right: 0; top: 48%; height: 5px; }
+  .side-window .sheen {
+    position: absolute; inset: 8px; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.10) 0 10%, transparent 22%);
+  }
+  .window-caption {
+    position: absolute; left: 0; right: 0; bottom: -20px;
+    text-align: center; font-size: 10px; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(240,213,154,.7);
+  }
+
+  .chamber-title {
+    position: relative; z-index: 7;
+    text-align: center;
+    padding: 22px 180px 0;
+  }
+  .chamber-title p.kicker {
+    margin: 0 0 4px;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: #cbb892;
+  }
+  .chamber-title h2 {
+    margin: 0;
+    font-size: 28px; letter-spacing: .2em; text-transform: uppercase;
+    font-weight: 600; color: var(--brass-light);
+    text-shadow: 0 2px 0 #000, 0 0 18px rgba(255,190,110,.25);
+  }
+  .chamber-title .sub {
+    margin: 6px 0 0;
+    font-size: 14px; color: #e6d3ae; letter-spacing: .03em;
+  }
+
+  /* ---------- negotiation scene ---------- */
+  .stage {
+    position: relative; z-index: 7;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 230px;
+    align-items: end;
+    gap: 0;
+    width: min(1180px, calc(100% - 250px));
+    margin: auto auto 0;
+    padding-bottom: 36px;
+  }
+
+  .seat {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    padding-bottom: 8px;
+  }
+  .seat svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 16px 12px rgba(0,0,0,.55)); }
+  .seat.right svg { transform: scaleX(-1); }
+  .nameplate {
+    margin-top: -6px;
+    background: linear-gradient(180deg, #f0d59a, #b8893e);
+    color: #2a1a0c;
+    font-size: 12px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 12px; border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.4);
+  }
+  .seat-role {
+    margin-top: 6px;
+    font-size: 11px; letter-spacing: .08em;
+    color: #e6d3ae; text-align: center;
+  }
+
+  .table-block {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 0;
+  }
+  .pendant {
+    position: relative;
+    width: 120px; height: 54px;
+    margin-bottom: -6px;
+    z-index: 4;
+  }
+  .pendant .cord {
+    position: absolute; left: 50%; top: -18px; width: 2px; height: 28px;
+    background: linear-gradient(#c9a15b, #6d4a22);
+    transform: translateX(-50%);
+  }
+  .pendant .shade {
+    position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    width: 108px; height: 28px;
+    background: linear-gradient(180deg, #f0d59a, #a87432 70%, #6d4a22);
+    border-radius: 54px 54px 8px 8px;
+    box-shadow: 0 10px 28px 8px rgba(255, 186, 90, .28);
+  }
+  .pendant .shade::after {
+    content: "";
+    position: absolute; left: 18%; right: 18%; bottom: -6px; height: 8px;
+    border-radius: 50%;
+    background: #fff4cc;
+    box-shadow: 0 0 16px 6px rgba(255, 220, 150, .7);
+  }
+
+  .shared {
+    position: relative;
+    width: 100%;
+    padding: 18px 22px 26px;
+    border-radius: 50% / 28%;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255,220,170,.2), transparent 48%),
+      linear-gradient(180deg, #6a4328, #3d2416 55%, #24140c);
+    border: 2px solid #8a6234;
+    box-shadow:
+      inset 0 2px 0 rgba(240,213,154,.35),
+      inset 0 -12px 18px rgba(0,0,0,.4),
+      0 18px 28px rgba(0,0,0,.55);
+  }
+  .shared::before {
+    content: "";
+    position: absolute; left: 6%; right: 6%; top: 10%; bottom: 12%;
+    border-radius: 40% / 22%;
+    border: 1px solid rgba(240,213,154,.16);
+    pointer-events: none;
+  }
+  .surface-label {
+    position: relative; z-index: 1;
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(240,213,154,.78);
+  }
+  .cards {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .proposal {
+    background:
+      linear-gradient(180deg, #f7f1e4, #efe4cc);
+    color: #24180f;
+    border: 1px solid #c9a15b;
+    border-radius: 3px;
+    padding: 12px 12px 10px;
+    box-shadow: 0 8px 14px rgba(0,0,0,.35), inset 0 0 0 4px rgba(201,161,91,.18);
+    min-width: 0;
+  }
+  .proposal.counter { transform: rotate(1.2deg); }
+  .proposal.offer { transform: rotate(-1.1deg); }
+  .proposal .kind {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    border-bottom: 1px solid rgba(138,106,50,.45);
+    padding-bottom: 6px; margin-bottom: 8px;
+  }
+  .proposal h3 {
+    margin: 0;
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: #5a3a16; font-weight: 700;
+  }
+  .proposal .from {
+    font-size: 11px; color: #6a5134; white-space: nowrap;
+  }
+  .proposal dl { margin: 0; }
+  .proposal .row { display: grid; grid-template-columns: 78px 1fr; gap: 6px; margin: 0 0 6px; }
+  .proposal dt {
+    margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    color: #7a5a32; padding-top: 1px;
+  }
+  .proposal dd { margin: 0; font-size: 13px; line-height: 1.35; color: #24180f; }
+  .proposal .note {
+    margin: 2px 0 8px;
+    font-size: 12px; font-style: italic; color: #5c4630;
+  }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1;
+    cursor: pointer; border-radius: 3px; padding: 7px 8px;
+    font-weight: 700; font-size: 12px; letter-spacing: .04em;
+  }
+  .accept { border: 1px solid #8fd6a8; background: #1e6b3c; color: #eafff1; }
+  .reject { border: 1px solid #e0a0a0; background: #6b2424; color: #ffecec; }
+  .actions button:hover { filter: brightness(1.08); }
+  .proposal .state {
+    margin: 7px 0 0;
+    min-height: 16px;
+    font-size: 11px; color: #5c4630;
+  }
+  .proposal.is-accepted { box-shadow: 0 8px 14px rgba(0,0,0,.35), inset 0 0 0 3px #1e6b3c; }
+  .proposal.is-rejected { box-shadow: 0 8px 14px rgba(0,0,0,.35), inset 0 0 0 3px #6b2424; opacity: .92; }
+  .proposal.is-accepted .accept,
+  .proposal.is-rejected .reject { outline: 2px solid #f0d59a; outline-offset: 1px; }
+
+  .pedestal {
+    width: 120px; height: 58px;
+    margin-top: -2px;
+    background: linear-gradient(90deg, #2a160e, #6a4328 45%, #2a160e);
+    clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+    box-shadow: 0 10px 12px rgba(0,0,0,.4);
+  }
+  .pedestal-foot {
+    width: 150px; height: 12px; margin-top: -2px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, #6a4328, #2a160e 70%);
+    box-shadow: 0 8px 10px rgba(0,0,0,.45);
+  }
+
+  .mock-note {
+    position: relative; z-index: 8;
+    text-align: center;
+    margin: 0;
+    padding: 0 16px 14px;
+    font-size: 11px; letter-spacing: .06em;
+    color: rgba(244,234,214,.72);
+  }
+
+  @media (max-width: 1100px) {
+    .stage { width: min(980px, calc(100% - 180px)); grid-template-columns: 160px minmax(0, 1fr) 160px; }
+    .side-window { width: 200px; height: 122px; right: 18px; }
+    .door-link { left: 12px; width: 112px; }
+    .door { width: 96px; }
+    .chamber-title { padding-left: 140px; padding-right: 220px; }
+  }
+
+  @media (max-width: 820px) {
+    .bar { flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
+    .brand h1 { font-size: 16px; letter-spacing: .1em; }
+    .season { font-size: 11px; padding-left: 8px; }
+    .room-name { display: none; }
+    .return-link { margin-left: auto; font-size: 12px; padding: 7px 10px; }
+
+    .chamber { min-height: 0; height: auto; overflow: visible; display: block; }
+    .rug { display: none; }
+    .panel-wall { bottom: 0; }
+    .wainscot, .floor { display: none; }
+    .sconce.left { left: 12px; top: 16px; }
+    .sconce.right { right: 12px; top: 16px; }
+
+    .door-link {
+      position: absolute; left: 10px; top: 10px; bottom: auto;
+      width: 78px; height: 118px;
+      margin: 0;
+    }
+    .door { width: 78px; }
+    .door-caption { font-size: 9px; }
+
+    .side-window {
+      right: 10px; top: 12px;
+      width: 132px; height: 82px;
+    }
+    .window-caption { display: none; }
+
+    .chamber-title { padding: 132px 16px 0; }
+    .chamber-title h2 { font-size: 22px; letter-spacing: .14em; }
+    .chamber-title .sub { font-size: 13px; }
+
+    .stage {
+      width: calc(100% - 20px);
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "left right"
+        "table table";
+      align-items: end;
+      gap: 4px 8px;
+      margin-top: 4px;
+      padding-bottom: 16px;
+    }
+    .seat.left { grid-area: left; }
+    .seat.right { grid-area: right; }
+    .table-block { grid-area: table; }
+    .seat svg { width: 112px; }
+    .pendant { height: 42px; }
+    .shared {
+      border-radius: 28px;
+      padding: 14px 12px 16px;
+    }
+    .shared::before { border-radius: 20px; }
+    .cards { grid-template-columns: 1fr; gap: 12px; }
+    .proposal.offer, .proposal.counter { transform: none; }
+    .pedestal, .pedestal-foot { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    .brand { flex-wrap: wrap; gap: 2px 8px; }
+    .season { border-left: 0; padding-left: 0; }
+    .seat svg { width: 112px; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <h1>Owner's Suite</h1>
+      <div class="season">Season placeholder · 2026</div>
+    </div>
+    <div class="room-name">Trade Room</div>
+    <a class="return-link" href="index.html">Return to the suite</a>
+  </header>
+
+  <main class="chamber">
+    <div class="panel-wall" aria-hidden="true"></div>
+    <div class="wainscot" aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"></div>
+    <div class="rug" aria-hidden="true"></div>
+    <div class="lamp-glow" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="sconce left" aria-hidden="true"></div>
+    <div class="sconce right" aria-hidden="true"></div>
+
+    <a class="door-link" href="index.html" aria-label="Return to the suite">
+      <span class="door" aria-hidden="true">
+        <span class="door-frame"></span>
+        <span class="door-leaf"></span>
+        <span class="plaque">THE SUITE</span>
+        <span class="knob"></span>
+      </span>
+      <span class="door-caption">Return to the suite</span>
+    </a>
+
+    <div class="side-window" role="img" aria-label="Small side window onto the night stadium">
+      <div class="glass"></div>
+      <div class="sheen"></div>
+      <div class="window-caption">Side window</div>
+    </div>
+
+    <div class="chamber-title">
+      <p class="kicker">Side chamber · 32-team league</p>
+      <h2>Trade Room</h2>
+      <p class="sub">Two owners, one table. Sample negotiation only.</p>
+    </div>
+
+    <section class="stage" aria-label="Sample trade negotiation">
+      <div class="seat left">
+        <svg viewBox="0 0 220 300" role="img" aria-label="Leather chair for Team 07, facing the table">
+          <defs>
+            <linearGradient id="leatherL" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7a4630"/>
+              <stop offset=".45" stop-color="#5a301f"/>
+              <stop offset="1" stop-color="#2c160f"/>
+            </linearGradient>
+            <linearGradient id="leatherSeatL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8a5236"/>
+              <stop offset="1" stop-color="#3a1e14"/>
+            </linearGradient>
+            <linearGradient id="woodLeg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#3a2216"/>
+              <stop offset=".5" stop-color="#6a4328"/>
+              <stop offset="1" stop-color="#2a160e"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="108" cy="286" rx="78" ry="8" fill="rgba(0,0,0,.45)"/>
+          <!-- back, on the left, so the chair faces right toward the table -->
+          <path d="M28 46 C26 18 62 8 86 22 C98 30 96 58 92 86 L88 168 L30 176 C22 140 24 84 28 46 Z" fill="url(#leatherL)" stroke="#c9a15b" stroke-opacity=".35"/>
+          <path d="M40 48 C46 32 72 28 80 42" fill="none" stroke="rgba(240,213,154,.28)" stroke-width="2"/>
+          <circle cx="48" cy="70" r="2.2" fill="#d7b56a" opacity=".7"/>
+          <circle cx="66" cy="66" r="2.2" fill="#d7b56a" opacity=".7"/>
+          <circle cx="46" cy="96" r="2.2" fill="#d7b56a" opacity=".55"/>
+          <circle cx="66" cy="92" r="2.2" fill="#d7b56a" opacity=".55"/>
+          <circle cx="46" cy="122" r="2.2" fill="#d7b56a" opacity=".45"/>
+          <circle cx="66" cy="118" r="2.2" fill="#d7b56a" opacity=".45"/>
+          <!-- seat -->
+          <path d="M36 164 C70 154 150 150 186 164 C198 170 196 196 178 202 L48 210 C28 206 22 176 36 164 Z" fill="url(#leatherSeatL)" stroke="#c9a15b" stroke-opacity=".28"/>
+          <!-- arm -->
+          <path d="M78 118 C112 104 168 108 188 128 C196 138 188 154 170 154 L92 160 C74 158 66 132 78 118 Z" fill="#4a281a" stroke="#c9a15b" stroke-opacity=".3"/>
+          <path d="M96 128 C128 118 164 122 176 134" fill="none" stroke="rgba(255,220,180,.22)" stroke-width="3" stroke-linecap="round"/>
+          <!-- base -->
+          <path d="M48 204 L176 198 L170 226 L54 232 Z" fill="#3a2216"/>
+          <rect x="58" y="226" width="12" height="46" rx="2" fill="url(#woodLeg)"/>
+          <rect x="150" y="220" width="12" height="50" rx="2" fill="url(#woodLeg)"/>
+          <rect x="54" y="268" width="20" height="6" rx="2" fill="#c9a15b" opacity=".7"/>
+          <rect x="146" y="266" width="20" height="6" rx="2" fill="#c9a15b" opacity=".7"/>
+        </svg>
+        <div class="nameplate">Team 07</div>
+        <div class="seat-role">Facing Team 12</div>
+      </div>
+
+      <div class="table-block">
+        <div class="pendant" aria-hidden="true"><span class="cord"></span><span class="shade"></span></div>
+        <div class="shared">
+          <p class="surface-label">Shared table · offers and counters</p>
+          <div class="cards">
+            <article class="proposal offer" data-proposal="offer">
+              <div class="kind">
+                <h3>Offer</h3>
+                <span class="from">From Team 07</span>
+              </div>
+              <dl>
+                <div class="row"><dt>Sends</dt><dd>Sample WR · Placeholder</dd></div>
+                <div class="row"><dt>Asks for</dt><dd>Sample RB · Placeholder</dd></div>
+              </dl>
+              <p class="note">Opening offer. Fictional sample, not league data.</p>
+              <div class="actions">
+                <button class="accept" type="button" data-action="accept">Accept</button>
+                <button class="reject" type="button" data-action="reject">Reject</button>
+              </div>
+              <p class="state" aria-live="polite">Awaiting a decision. Mockup only.</p>
+            </article>
+
+            <article class="proposal counter" data-proposal="counter">
+              <div class="kind">
+                <h3>Counter-offer</h3>
+                <span class="from">From Team 12</span>
+              </div>
+              <dl>
+                <div class="row"><dt>Sends</dt><dd>Sample RB · Placeholder</dd></div>
+                <div class="row"><dt>Asks for</dt><dd>Sample WR · Placeholder, plus a sample 2027 pick</dd></div>
+              </dl>
+              <p class="note">Counter to the opening offer. Fictional sample.</p>
+              <div class="actions">
+                <button class="accept" type="button" data-action="accept">Accept</button>
+                <button class="reject" type="button" data-action="reject">Reject</button>
+              </div>
+              <p class="state" aria-live="polite">Awaiting a decision. Mockup only.</p>
+            </article>
+          </div>
+        </div>
+        <div class="pedestal" aria-hidden="true"></div>
+        <div class="pedestal-foot" aria-hidden="true"></div>
+      </div>
+
+      <div class="seat right">
+        <svg viewBox="0 0 220 300" role="img" aria-label="Leather chair for Team 12, facing the table">
+          <defs>
+            <linearGradient id="leatherR" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7a4630"/>
+              <stop offset=".45" stop-color="#5a301f"/>
+              <stop offset="1" stop-color="#2c160f"/>
+            </linearGradient>
+            <linearGradient id="leatherSeatR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8a5236"/>
+              <stop offset="1" stop-color="#3a1e14"/>
+            </linearGradient>
+            <linearGradient id="woodLegR" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#3a2216"/>
+              <stop offset=".5" stop-color="#6a4328"/>
+              <stop offset="1" stop-color="#2a160e"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="108" cy="286" rx="78" ry="8" fill="rgba(0,0,0,.45)"/>
+          <path d="M28 46 C26 18 62 8 86 22 C98 30 96 58 92 86 L88 168 L30 176 C22 140 24 84 28 46 Z" fill="url(#leatherR)" stroke="#c9a15b" stroke-opacity=".35"/>
+          <path d="M40 48 C46 32 72 28 80 42" fill="none" stroke="rgba(240,213,154,.28)" stroke-width="2"/>
+          <circle cx="48" cy="70" r="2.2" fill="#d7b56a" opacity=".7"/>
+          <circle cx="66" cy="66" r="2.2" fill="#d7b56a" opacity=".7"/>
+          <circle cx="46" cy="96" r="2.2" fill="#d7b56a" opacity=".55"/>
+          <circle cx="66" cy="92" r="2.2" fill="#d7b56a" opacity=".55"/>
+          <circle cx="46" cy="122" r="2.2" fill="#d7b56a" opacity=".45"/>
+          <circle cx="66" cy="118" r="2.2" fill="#d7b56a" opacity=".45"/>
+          <path d="M36 164 C70 154 150 150 186 164 C198 170 196 196 178 202 L48 210 C28 206 22 176 36 164 Z" fill="url(#leatherSeatR)" stroke="#c9a15b" stroke-opacity=".28"/>
+          <path d="M78 118 C112 104 168 108 188 128 C196 138 188 154 170 154 L92 160 C74 158 66 132 78 118 Z" fill="#4a281a" stroke="#c9a15b" stroke-opacity=".3"/>
+          <path d="M96 128 C128 118 164 122 176 134" fill="none" stroke="rgba(255,220,180,.22)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M48 204 L176 198 L170 226 L54 232 Z" fill="#3a2216"/>
+          <rect x="58" y="226" width="12" height="46" rx="2" fill="url(#woodLegR)"/>
+          <rect x="150" y="220" width="12" height="50" rx="2" fill="url(#woodLegR)"/>
+          <rect x="54" y="268" width="20" height="6" rx="2" fill="#c9a15b" opacity=".7"/>
+          <rect x="146" y="266" width="20" height="6" rx="2" fill="#c9a15b" opacity=".7"/>
+        </svg>
+        <div class="nameplate">Team 12</div>
+        <div class="seat-role">Facing Team 07</div>
+      </div>
+    </section>
+
+    <p class="mock-note">Mockup · sample content only · not live league data · buttons change this page only</p>
+  </main>
+
+  <script>
+    (function () {
+      document.querySelectorAll(".proposal").forEach(function (card) {
+        var state = card.querySelector(".state");
+        card.querySelectorAll("button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var action = btn.getAttribute("data-action");
+            card.classList.remove("is-accepted", "is-rejected");
+            card.classList.add(action === "accept" ? "is-accepted" : "is-rejected");
+            var label = card.getAttribute("data-proposal") === "counter" ? "Counter-offer" : "Offer";
+            state.textContent = label + (action === "accept" ? " marked accepted" : " marked rejected") + " in this mockup only. Nothing was saved.";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
