@@ -459,7 +459,8 @@
       margin: 0;
     }
     .door { width: 78px; }
-    .door-caption { font-size: 9px; }
+    .door-caption { display: none; }
+    .door-link { height: 104px; }
 
     .side-window {
       right: 10px; top: 12px;
@@ -467,7 +468,9 @@
     }
     .window-caption { display: none; }
 
-    .chamber-title { padding: 132px 16px 0; }
+    .chamber-title { padding: 122px 16px 0; }
+    .chamber-title p.kicker { margin-bottom: 2px; }
+    .chamber-title .sub { margin-top: 3px; }
     .chamber-title h2 { font-size: 22px; letter-spacing: .14em; }
     .chamber-title .sub { font-size: 13px; }
 
@@ -485,7 +488,19 @@
     .seat.left { grid-area: left; }
     .seat.right { grid-area: right; }
     .table-block { grid-area: table; }
-    .seat svg { width: 112px; }
+    .seat svg { width: 88px; }
+    .seat-role { display: none; }
+    .nameplate { font-size: 10px; padding: 3px 8px; }
+    .proposal { padding: 8px 10px 8px; }
+    .proposal .kind { margin-bottom: 5px; padding-bottom: 4px; }
+    .proposal .row { margin-bottom: 3px; }
+    .proposal .note { margin: 0 0 6px; }
+    .proposal .state { margin-top: 4px; }
+    .shared { padding: 10px 10px 12px; }
+    .surface-label { margin-bottom: 6px; }
+    .cards { gap: 8px; }
+    .pendant { height: 28px; margin-bottom: -4px; }
+    .stage { padding-bottom: 8px; }
     .pendant { height: 42px; }
     .shared {
       border-radius: 28px;
@@ -676,7 +691,7 @@
       </div>
     </section>
 
-    <p class="mock-note">Mockup · sample content only · not live league data · buttons change this page only</p>
+    <p class="mock-note">Mockup · sample content only · not live league data</p>
   </main>
 
   <script>

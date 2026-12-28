@@ -314,7 +314,7 @@
   /* conference table */
   .furniture {
     position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-    width: min(760px, 62vw); height: 250px; z-index: 7; pointer-events: none;
+    width: min(980px, 68vw); height: 286px; z-index: 7; pointer-events: none;
   }
   .chair-svg { position: absolute; height: auto; filter: drop-shadow(0 8px 8px rgba(0,0,0,.45)); }
   .chair-svg.far { top: 42px; z-index: 1; }
@@ -322,7 +322,7 @@
   .near-chairs { z-index: 3; }
   .chair-svg.near { bottom: -28px; }
   .table {
-    position: absolute; left: 4%; right: 4%; bottom: 18px; height: 118px;
+    position: absolute; left: 3%; right: 3%; bottom: 18px; height: 168px;
     border-radius: 50% / 42%;
     background:
       radial-gradient(120% 80% at 50% 20%, rgba(255,220,170,.18), transparent 46%),
@@ -344,6 +344,160 @@
   }
   .near-chairs { position: absolute; left: 0; right: 0; bottom: -8px; height: 70px; }
   
+
+
+  @font-face {
+    font-family: "Allura";
+    src: url("assets/Allura-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  /* folded place cards on the conference table */
+  .table-inlay { display: none; }
+  .place-cards {
+    position: absolute;
+    left: 11%;
+    right: 11%;
+    top: 7%;
+    height: 58%;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    gap: 4px 3px;
+    align-items: end;
+    pointer-events: none;
+  }
+  .place-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    filter: drop-shadow(0 2px 1px rgba(0,0,0,.45));
+  }
+  .tent {
+    position: relative;
+    background:
+      linear-gradient(180deg, #fffdf8 0%, #f7f0e0 62%, #eadcbc 100%);
+    border: 1px solid #b8924e;
+    color: #24160e;
+    text-align: center;
+    padding: 7px 1px 3px;
+    clip-path: polygon(0 10%, 50% 0, 100% 10%, 100% 100%, 0 100%);
+  }
+  .tent::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 42%;
+    border-top: 1px solid rgba(168, 132, 70, .35);
+  }
+  .reserved {
+    display: block;
+    font-family: "Allura", "Palatino Linotype", cursive;
+    font-size: 9px;
+    line-height: 1;
+    color: #6d4e28;
+    letter-spacing: .01em;
+  }
+  .team-name {
+    display: block;
+    font-family: "Allura", "Palatino Linotype", cursive;
+    font-size: 12px;
+    line-height: .92;
+    color: #1a100c;
+  }
+  .team-name span { display: block; }
+
+  /* Lombardi Trophy near the windows */
+  .trophy {
+    position: absolute;
+    z-index: 6;
+    right: 214px;
+    bottom: 168px;
+    width: 78px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 8px rgba(0,0,0,.45));
+  }
+  .trophy svg { width: 68px; height: 96px; display: block; }
+  .pedestal {
+    width: 62px;
+    margin-top: -2px;
+    background: linear-gradient(180deg, #6a4328, #3a2216 55%, #24140c);
+    border: 1px solid #c9a15b;
+    border-radius: 2px 2px 1px 1px;
+    box-shadow: inset 0 1px 0 rgba(255,230,180,.25);
+    text-align: center;
+    padding: 5px 2px 6px;
+  }
+  .pedestal span {
+    display: block;
+    font-family: "Allura", cursive;
+    font-size: 11px;
+    line-height: 1;
+    color: #f0d59a;
+  }
+  .pedestal-base {
+    width: 74px;
+    height: 8px;
+    background: linear-gradient(180deg, #5a3822, #2a180f);
+    border: 1px solid #8a6a32;
+    border-top: 0;
+  }
+
+
+  .jumbotron {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 8%;
+    transform: translateX(-50%);
+    width: 250px;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 16px rgba(0,0,0,.55));
+  }
+  .jumbo-frame {
+    background: linear-gradient(180deg, #2a2e34, #111418);
+    border: 3px solid #8d939c;
+    border-radius: 4px;
+    padding: 7px;
+    box-shadow: inset 0 0 0 2px #1a1d22, 0 0 18px rgba(180, 210, 255, .18);
+  }
+  .jumbo-screen {
+    background:
+      radial-gradient(120% 90% at 50% 40%, #12305c, #071526 72%);
+    border: 1px solid #0a1628;
+    min-height: 128px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .jumbo-screen::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+  }
+  .jumbo-screen img {
+    width: 78%;
+    height: auto;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+  .jumbo-legs {
+    width: 46%;
+    height: 16px;
+    margin: 0 auto;
+    border-left: 4px solid #6d737c;
+    border-right: 4px solid #6d737c;
+  }
 
   .mock-note {
     position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 12;
@@ -499,13 +653,45 @@
     .door-caption { display: none; }
     .plaque { font-size: 8px; padding: 2px 5px; top: 16px; }
 
-    .furniture { width: 96vw; height: 150px; }
-    .table { height: 72px; bottom: 10px; }
+
+    .furniture { width: min(96vw, 420px); height: 248px; }
+    .table { height: 176px; bottom: 8px; left: 2%; right: 2%; }
+    .place-cards {
+      left: 6%;
+      right: 6%;
+      top: 8%;
+      height: 78%;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(4, 1fr);
+      gap: 3px 2px;
+    }
+    .tent { padding: 5px 1px 2px; }
+    .reserved { font-size: 7px; }
+    .team-name { font-size: 10px; }
+    .trophy {
+      right: auto;
+      left: 10px;
+      bottom: 196px;
+      width: 58px;
+    }
+    .trophy svg { width: 48px; height: 68px; }
+    .pedestal { width: 52px; padding: 3px 1px 4px; }
+    .pedestal span { font-size: 9px; }
+    .pedestal-base { width: 60px; height: 6px; }
+    .door-wrap { bottom: 168px; }
+
     .table-inlay { font-size: 9px; }
     .chair-svg.far { width: 30px !important; top: 18px; }
-    .chair-svg.near { width: 46px !important; bottom: -8px; }
+    .chair-svg.near { display: none; }
 
-    .mock-note { bottom: 4px; font-size: 9px; }
+    .mock-note {
+      left: 8px;
+      right: auto;
+      bottom: 248px;
+      top: auto;
+      transform: none;
+      font-size: 8px;
+    }
 
     .chat {
       height: 64px; flex-wrap: wrap; align-content: center;
@@ -530,7 +716,15 @@
       width: calc(100% - 24px); top: 32%; transform: translate(-50%, 0);
       padding: 12px;
     }
-  }
+  
+    .jumbotron {
+      top: 36%;
+      width: 148px;
+    }
+    .jumbo-screen { min-height: 76px; }
+    .jumbo-frame { padding: 4px; border-width: 2px; }
+    .jumbo-legs { height: 10px; }
+}
 </style>
 </head>
 <body>
@@ -555,6 +749,16 @@
   <main class="room" id="suite">
     <div class="stadium" role="img" aria-label="Night view through suite windows onto a lit, empty football stadium"></div>
     <div class="glass-sheen"></div>
+
+    <div class="jumbotron" role="img" aria-label="Stadium jumbotron showing the Los Angeles Rams ram horn logo">
+      <div class="jumbo-frame">
+        <div class="jumbo-screen">
+          <img src="assets/rams-logo.svg" alt="Los Angeles Rams ram horn logo">
+        </div>
+      </div>
+      <div class="jumbo-legs" aria-hidden="true"></div>
+    </div>
+
 
     <aside class="wall left">
       <div class="sconce"></div>
@@ -728,7 +932,42 @@
         <path d="M24 16 c0-3 6-5 16-5 s16 2 16 5 v36 c0 5-6 8-16 8 s-16-3-16-8 z" fill="none" stroke="#e8c48c" stroke-opacity=".35" stroke-dasharray="2 3"/>
         <ellipse cx="40" cy="14" rx="16" ry="5" fill="#f0d2a0" opacity=".18"/>
       </svg>
-      <div class="table"><div class="table-inlay">Owner's Suite</div></div>
+      <div class="table"><div class="table-inlay">Owner's Suite</div>
+      <div class="place-cards" aria-hidden="true">
+        <div class="place-card" title="Reserved for Arizona Cardinals"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Arizona</span><span>Cardinals</span></span></div></div>
+        <div class="place-card" title="Reserved for Atlanta Falcons"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Atlanta</span><span>Falcons</span></span></div></div>
+        <div class="place-card" title="Reserved for Baltimore Ravens"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Baltimore</span><span>Ravens</span></span></div></div>
+        <div class="place-card" title="Reserved for Buffalo Bills"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Buffalo</span><span>Bills</span></span></div></div>
+        <div class="place-card" title="Reserved for Carolina Panthers"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Carolina</span><span>Panthers</span></span></div></div>
+        <div class="place-card" title="Reserved for Chicago Bears"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Chicago</span><span>Bears</span></span></div></div>
+        <div class="place-card" title="Reserved for Cincinnati Bengals"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Cincinnati</span><span>Bengals</span></span></div></div>
+        <div class="place-card" title="Reserved for Cleveland Browns"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Cleveland</span><span>Browns</span></span></div></div>
+        <div class="place-card" title="Reserved for Dallas Cowboys"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Dallas</span><span>Cowboys</span></span></div></div>
+        <div class="place-card" title="Reserved for Denver Broncos"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Denver</span><span>Broncos</span></span></div></div>
+        <div class="place-card" title="Reserved for Detroit Lions"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Detroit</span><span>Lions</span></span></div></div>
+        <div class="place-card" title="Reserved for Green Bay Packers"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Green Bay</span><span>Packers</span></span></div></div>
+        <div class="place-card" title="Reserved for Houston Texans"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Houston</span><span>Texans</span></span></div></div>
+        <div class="place-card" title="Reserved for Indianapolis Colts"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Indianapolis</span><span>Colts</span></span></div></div>
+        <div class="place-card" title="Reserved for Jacksonville Jaguars"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Jacksonville</span><span>Jaguars</span></span></div></div>
+        <div class="place-card" title="Reserved for Kansas City Chiefs"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Kansas City</span><span>Chiefs</span></span></div></div>
+        <div class="place-card" title="Reserved for Las Vegas Raiders"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Las Vegas</span><span>Raiders</span></span></div></div>
+        <div class="place-card" title="Reserved for Los Angeles Chargers"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Los Angeles</span><span>Chargers</span></span></div></div>
+        <div class="place-card" title="Reserved for Los Angeles Rams"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Los Angeles</span><span>Rams</span></span></div></div>
+        <div class="place-card" title="Reserved for Miami Dolphins"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Miami</span><span>Dolphins</span></span></div></div>
+        <div class="place-card" title="Reserved for Minnesota Vikings"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Minnesota</span><span>Vikings</span></span></div></div>
+        <div class="place-card" title="Reserved for New England Patriots"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>New England</span><span>Patriots</span></span></div></div>
+        <div class="place-card" title="Reserved for New Orleans Saints"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>New Orleans</span><span>Saints</span></span></div></div>
+        <div class="place-card" title="Reserved for New York Giants"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>New York</span><span>Giants</span></span></div></div>
+        <div class="place-card" title="Reserved for New York Jets"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>New York</span><span>Jets</span></span></div></div>
+        <div class="place-card" title="Reserved for Philadelphia Eagles"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Philadelphia</span><span>Eagles</span></span></div></div>
+        <div class="place-card" title="Reserved for Pittsburgh Steelers"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Pittsburgh</span><span>Steelers</span></span></div></div>
+        <div class="place-card" title="Reserved for San Francisco 49ers"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>San Francisco</span><span>49ers</span></span></div></div>
+        <div class="place-card" title="Reserved for Seattle Seahawks"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Seattle</span><span>Seahawks</span></span></div></div>
+        <div class="place-card" title="Reserved for Tampa Bay Buccaneers"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Tampa Bay</span><span>Buccaneers</span></span></div></div>
+        <div class="place-card" title="Reserved for Tennessee Titans"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Tennessee</span><span>Titans</span></span></div></div>
+        <div class="place-card" title="Reserved for Washington Commanders"><div class="tent"><span class="reserved">Reserved for</span><span class="team-name"><span>Washington</span><span>Commanders</span></span></div></div>
+      </div>
+      </div>
       <div class="near-chairs">
       <svg class="chair-svg near" style="left:6%;width:78px" viewBox="0 0 80 110" aria-hidden="true">
         <defs>
@@ -792,6 +1031,44 @@
         <ellipse cx="40" cy="14" rx="16" ry="5" fill="#f0d2a0" opacity=".18"/>
       </svg>
       </div>
+    </div>
+
+
+    <div class="trophy" role="img" aria-label="Lombardi Trophy on a blank pedestal">
+      <svg viewBox="0 0 90 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="silver" x1="0" x2="1">
+            <stop offset="0" stop-color="#7e858e"/>
+            <stop offset=".32" stop-color="#f7f9fc"/>
+            <stop offset=".58" stop-color="#c9d0d8"/>
+            <stop offset="1" stop-color="#6f767f"/>
+          </linearGradient>
+          <linearGradient id="tee" x1="0" x2="1">
+            <stop offset="0" stop-color="#8b929b"/>
+            <stop offset=".45" stop-color="#f2f5f8"/>
+            <stop offset="1" stop-color="#767d86"/>
+          </linearGradient>
+        </defs>
+        <!-- kicking tee -->
+        <ellipse cx="45" cy="122" rx="20" ry="4.5" fill="#8a9098"/>
+        <path d="M34 86 h22 l5 32 H29 z" fill="url(#tee)" stroke="#5f666e" stroke-width=".7"/>
+        <path d="M36 86 c2-8 5-10 9-10 s7 2 9 10" fill="none" stroke="#dfe4ea" stroke-width="2"/>
+        <ellipse cx="45" cy="86" rx="12" ry="3.2" fill="#e6ebf0" stroke="#6c737c" stroke-width=".5"/>
+        <!-- football, pointed ends, tilted -->
+        <g transform="rotate(-32 45 48)">
+          <path d="M45 12
+                   C58 18, 66 32, 66 48
+                   C66 64, 58 78, 45 84
+                   C32 78, 24 64, 24 48
+                   C24 32, 32 18, 45 12 Z"
+                fill="url(#silver)" stroke="#5c636c" stroke-width=".8"/>
+          <path d="M45 18 C52 24, 56 34, 56 48 C56 62, 52 72, 45 78" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.4"/>
+          <path d="M45 28 v40" stroke="#4e555e" stroke-width="1.3"/>
+          <path d="M39 40 h12 M39 46 h12 M39 52 h12 M39 58 h12" stroke="#4e555e" stroke-width="1.2"/>
+        </g>
+      </svg>
+      <div class="pedestal" aria-hidden="true"></div>
+      <div class="pedestal-base"></div>
     </div>
 
     <div class="mock-note">Mockup · sample content only · not live league data</div>
