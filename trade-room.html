@@ -431,6 +431,222 @@
     color: rgba(244,234,214,.72);
   }
 
+
+  /* ---------- trade block wall board ---------- */
+  .block-board {
+    position: relative; z-index: 9;
+    width: min(860px, calc(100% - 540px));
+    margin: 10px auto 0;
+    padding: 8px 10px 10px;
+    background:
+      linear-gradient(180deg, rgba(255,220,170,.08), transparent 30%),
+      linear-gradient(180deg, #2c1b12, #1a100b);
+    border: 2px solid #8a6234;
+    border-radius: 4px;
+    box-shadow:
+      inset 0 0 0 1px rgba(240,213,154,.28),
+      0 12px 22px rgba(0,0,0,.45);
+  }
+  .block-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    margin: 0 2px 6px;
+  }
+  .block-head h3 {
+    margin: 0;
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--brass-light); font-weight: 600;
+  }
+  .block-head p {
+    margin: 0;
+    font-size: 11px; color: #e6d3ae; letter-spacing: .02em;
+  }
+  .block-scroll {
+    max-height: 250px;
+    overflow-x: hidden;
+    overflow: auto;
+    padding: 2px;
+  }
+  .block-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+  .block-scroll::-webkit-scrollbar-thumb { background: #8a6a32; border-radius: 4px; }
+  .block-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .block-card {
+    appearance: none;
+    display: block;
+    width: 100%;
+    text-align: left;
+    min-height: 58px;
+    padding: 5px 6px 6px;
+    border-radius: 2px;
+    border: 1px solid rgba(201,161,91,.42);
+    background:
+      linear-gradient(180deg, #f6efe0, #eadcc0);
+    color: #24180f;
+    box-shadow: 0 2px 4px rgba(0,0,0,.28);
+    cursor: default;
+  }
+  .block-card .team {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #5a3a16;
+    border-bottom: 1px solid rgba(138,106,50,.35);
+    padding-bottom: 2px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
+  .block-card .yours-tag {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 8px;
+    letter-spacing: .08em;
+    background: #6b2424;
+    color: #ffecec;
+    padding: 1px 4px;
+    border-radius: 2px;
+    vertical-align: 1px;
+  }
+  .block-card ul {
+    margin: 0; padding: 0; list-style: none;
+  }
+  .block-card li {
+    font-size: 10px;
+    line-height: 1.25;
+    color: #2c1c12;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .block-card .empty {
+    font-size: 10px;
+    font-style: italic;
+    color: #6a5134;
+  }
+  .block-card .note-line {
+    display: block;
+    margin-top: 2px;
+    font-size: 9px;
+    font-style: italic;
+    color: #6a5134;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button.block-card.mine {
+    cursor: pointer;
+    border: 2px solid #c9a15b;
+    background:
+      linear-gradient(180deg, #fff8ea, #f0dfb8);
+    box-shadow: 0 0 0 1px #f0d59a, 0 0 12px rgba(240,213,154,.35);
+  }
+  button.block-card.mine:hover { filter: brightness(1.04); }
+  button.block-card.theirs {
+    cursor: pointer;
+  }
+
+  .picker-backdrop {
+    display: none;
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(8,5,3,.62);
+    align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .picker-backdrop.open { display: flex; }
+  .picker {
+    width: min(460px, 100%);
+    max-height: min(640px, calc(100vh - 32px));
+    overflow: auto;
+    background: linear-gradient(180deg, #f7f1e4, #efe4cc);
+    color: #24180f;
+    border: 2px solid #c9a15b;
+    border-radius: 4px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 0 4px rgba(201,161,91,.16);
+    padding: 16px 16px 14px;
+  }
+  .picker h3 {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #5a3a16;
+  }
+  .picker .picker-sub {
+    margin: 4px 0 10px;
+    font-size: 12px;
+    color: #6a5134;
+  }
+  .roster {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+  .roster label {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 7px;
+    background: rgba(255,255,255,.45);
+    border: 1px solid rgba(138,106,50,.28);
+    border-radius: 2px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .roster input { accent-color: #6a4328; width: 15px; height: 15px; }
+  .picker label.note-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #7a5a32;
+    margin-bottom: 4px;
+  }
+  .picker textarea {
+    width: 100%;
+    min-height: 58px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 13px;
+    color: #24180f;
+    background: #fffaf0;
+    border: 1px solid #8a6a32;
+    border-radius: 2px;
+    padding: 6px 8px;
+  }
+  .picker-actions {
+    display: flex; justify-content: flex-end; gap: 8px;
+    margin-top: 10px;
+  }
+  .picker-actions button {
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 7px 12px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .picker-save {
+    border: 1px solid #e6c98a;
+    background: linear-gradient(180deg, #f0d59a, #b8893e);
+    color: #2a1a0c;
+  }
+  .picker-cancel {
+    border: 1px solid #8a6a32;
+    background: #efe4cc;
+    color: #3a2416;
+  }
+  .picker-status {
+    margin: 8px 0 0;
+    min-height: 16px;
+    font-size: 12px;
+    color: #5c4630;
+  }
+  .picker.view-only .roster label { cursor: default; }
+  .picker.view-only textarea { background: #f3ead8; }
+
   @media (max-width: 1100px) {
     .stage { width: min(980px, calc(100% - 180px)); grid-template-columns: 160px minmax(0, 1fr) 160px; }
     .side-window { width: 200px; height: 122px; right: 18px; }
@@ -510,6 +726,16 @@
     .cards { grid-template-columns: 1fr; gap: 12px; }
     .proposal.offer, .proposal.counter { transform: none; }
     .pedestal, .pedestal-foot { display: none; }
+    .block-board {
+      width: calc(100% - 20px);
+      margin-top: 8px;
+      padding: 7px 8px 8px;
+    }
+    .block-head { flex-direction: column; gap: 2px; }
+    .block-scroll { max-height: 268px; }
+    .block-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .block-card { min-height: 62px; }
+    .chamber { height: auto; min-height: calc(100vh - 54px); overflow: visible; }
   }
 
   @media (max-width: 380px) {
@@ -560,6 +786,17 @@
       <h2>Trade Room</h2>
       <p class="sub">Two owners, one table. Sample negotiation only.</p>
     </div>
+
+
+    <section class="block-board" aria-label="Trade block wall board, sample data">
+      <div class="block-head">
+        <h3>Trade Block</h3>
+        <p>Sample wall board · all 32 teams · Team 07 is yours</p>
+      </div>
+      <div class="block-scroll" id="blockScroll">
+        <div class="block-grid" id="blockGrid"></div>
+      </div>
+    </section>
 
     <section class="stage" aria-label="Sample trade negotiation">
       <div class="seat left">
@@ -694,6 +931,22 @@
     <p class="mock-note">Mockup · sample content only · not live league data</p>
   </main>
 
+
+  <div class="picker-backdrop" id="pickerBackdrop" hidden>
+    <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <h3 id="pickerTitle">Your trade block · Team 07</h3>
+      <p class="picker-sub" id="pickerSub">Check who is available. Fictional roster, mockup only.</p>
+      <ul class="roster" id="rosterList"></ul>
+      <label class="note-label" for="blockNote">Note</label>
+      <textarea id="blockNote" maxlength="140" placeholder="Optional note for other owners"></textarea>
+      <div class="picker-actions">
+        <button class="picker-cancel" id="pickerCancel" type="button">Close</button>
+        <button class="picker-save" id="pickerSave" type="button">Save</button>
+      </div>
+      <p class="picker-status" id="pickerStatus" aria-live="polite"></p>
+    </div>
+  </div>
+
   <script>
     (function () {
       document.querySelectorAll(".proposal").forEach(function (card) {
@@ -708,6 +961,181 @@
           });
         });
       });
+
+      var YOU = "Team 07";
+      var roster = [
+        "Sample QB · Placeholder",
+        "Sample RB · Placeholder",
+        "Sample WR · Placeholder",
+        "Sample WR · Placeholder B",
+        "Sample TE · Placeholder",
+        "Sample K · Placeholder"
+      ];
+      var blocks = {};
+      var sampleOffers = [
+        ["Sample RB · Placeholder"],
+        ["Sample WR · Placeholder", "Sample TE · Placeholder"],
+        [],
+        ["Sample QB · Placeholder"],
+        ["Sample WR · Placeholder B"],
+        ["Sample RB · Placeholder", "Sample K · Placeholder"],
+        ["Sample WR · Placeholder", "Sample TE · Placeholder"],
+        ["Sample TE · Placeholder"],
+        [],
+        ["Sample RB · Placeholder"],
+        ["Sample WR · Placeholder"],
+        ["Sample QB · Placeholder", "Sample RB · Placeholder"],
+        ["Sample K · Placeholder"],
+        [],
+        ["Sample WR · Placeholder"],
+        ["Sample RB · Placeholder", "Sample WR · Placeholder"],
+        ["Sample TE · Placeholder"],
+        ["Sample QB · Placeholder"],
+        [],
+        ["Sample WR · Placeholder B"],
+        ["Sample RB · Placeholder"],
+        ["Sample WR · Placeholder", "Sample K · Placeholder"],
+        ["Sample TE · Placeholder", "Sample RB · Placeholder"],
+        [],
+        ["Sample QB · Placeholder"],
+        ["Sample WR · Placeholder"],
+        ["Sample RB · Placeholder"],
+        ["Sample TE · Placeholder"],
+        ["Sample WR · Placeholder B", "Sample K · Placeholder"],
+        [],
+        ["Sample RB · Placeholder", "Sample WR · Placeholder"],
+        ["Sample QB · Placeholder"]
+      ];
+      for (var t = 1; t <= 32; t++) {
+        var name = "Team " + String(t).padStart(2, "0");
+        blocks[name] = {
+          players: sampleOffers[t - 1].slice(),
+          note: sampleOffers[t - 1].length ? "Sample note · placeholder" : ""
+        };
+      }
+      blocks[YOU].note = "Open to a fair offer. Sample note.";
+
+      var grid = document.getElementById("blockGrid");
+      var backdrop = document.getElementById("pickerBackdrop");
+      var picker = document.getElementById("picker");
+      var rosterList = document.getElementById("rosterList");
+      var noteField = document.getElementById("blockNote");
+      var pickerStatus = document.getElementById("pickerStatus");
+      var viewing = YOU;
+      var editable = true;
+
+      function shortName(p) {
+        return p.replace(" · Placeholder", "").replace("Placeholder", "").trim();
+      }
+
+      function renderBoard() {
+        grid.innerHTML = "";
+        for (var i = 1; i <= 32; i++) {
+          var team = "Team " + String(i).padStart(2, "0");
+          var mine = team === YOU;
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "block-card " + (mine ? "mine" : "theirs");
+          card.setAttribute("data-team", team);
+          if (mine) {
+            card.setAttribute("aria-label", "Your trade block, Team 07. Open player picker.");
+          } else {
+            card.setAttribute("aria-label", team + " trade block, view only.");
+          }
+          var head = document.createElement("span");
+          head.className = "team";
+          head.textContent = team;
+          if (mine) {
+            var tag = document.createElement("span");
+            tag.className = "yours-tag";
+            tag.textContent = "YOURS";
+            head.appendChild(tag);
+          }
+          card.appendChild(head);
+          var data = blocks[team];
+          if (!data.players.length) {
+            var empty = document.createElement("span");
+            empty.className = "empty";
+            empty.textContent = "No players posted";
+            card.appendChild(empty);
+          } else {
+            var ul = document.createElement("ul");
+            data.players.forEach(function (p) {
+              var li = document.createElement("li");
+              li.textContent = shortName(p);
+              li.title = p;
+              ul.appendChild(li);
+            });
+            card.appendChild(ul);
+          }
+
+          card.addEventListener("click", function () {
+            openPicker(this.getAttribute("data-team"));
+          });
+          grid.appendChild(card);
+        }
+      }
+
+      function openPicker(team) {
+        viewing = team;
+        editable = team === YOU;
+        picker.classList.toggle("view-only", !editable);
+        document.getElementById("pickerTitle").textContent = editable
+          ? "Your trade block · " + team
+          : team + " trade block · view only";
+        document.getElementById("pickerSub").textContent = editable
+          ? "Check who is available from your fictional roster. Save stays on this page only."
+          : "View only. You can edit only your own card, Team 07.";
+        rosterList.innerHTML = "";
+        var listed = blocks[team].players;
+        var choices = editable ? roster : (listed.length ? listed : ["No players posted"]);
+        choices.forEach(function (player) {
+          var li = document.createElement("li");
+          var label = document.createElement("label");
+          var box = document.createElement("input");
+          box.type = "checkbox";
+          box.value = player;
+          box.checked = listed.indexOf(player) !== -1;
+          box.disabled = !editable || player === "No players posted";
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(player));
+          li.appendChild(label);
+          rosterList.appendChild(li);
+        });
+        noteField.value = blocks[team].note || "";
+        noteField.readOnly = !editable;
+        document.getElementById("pickerSave").hidden = !editable;
+        document.getElementById("pickerCancel").textContent = editable ? "Cancel" : "Close";
+        pickerStatus.textContent = "";
+        backdrop.hidden = false;
+        backdrop.classList.add("open");
+      }
+
+      function closePicker() {
+        backdrop.classList.remove("open");
+        backdrop.hidden = true;
+      }
+
+      document.getElementById("pickerCancel").addEventListener("click", closePicker);
+      backdrop.addEventListener("click", function (e) {
+        if (e.target === backdrop) closePicker();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closePicker();
+      });
+      document.getElementById("pickerSave").addEventListener("click", function () {
+        if (!editable) return;
+        var chosen = [];
+        rosterList.querySelectorAll("input:checked").forEach(function (box) {
+          chosen.push(box.value);
+        });
+        blocks[YOU].players = chosen;
+        blocks[YOU].note = noteField.value.trim();
+        renderBoard();
+        pickerStatus.textContent = "Saved on this page only. Nothing was sent or stored.";
+      });
+      renderBoard();
+      if (new URLSearchParams(location.search).get("picker") === "1") openPicker(YOU);
     })();
   </script>
 </body>
