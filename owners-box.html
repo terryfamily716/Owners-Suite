@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Owner's Suite</title>
+<title>Owner's Box | Live</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
-  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCTZggU3qyJp8FXPbhEhS3TsjBPpTDrxHw",
@@ -20,16 +21,161 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+  getAnalytics(app);
   const db = getFirestore(app);
 
-  // Agenda topics live in the 'agenda' collection
-  // Each topic doc: { title, description, status: 'open'|'closed', createdAt }
-  // Votes live in 'votes' subcollection under each topic
+  const TOPICS = collection(db, "agenda");
+  const LS_KEY = "ownersuite_owner";
+
+  function getOwner() {
+    let o = localStorage.getItem(LS_KEY);
+    if (!o) {
+      o = prompt("Enter your owner name to join the meeting:") || "Anonymous Owner";
+      localStorage.setItem(LS_KEY, o);
+    }
+    return o;
+  }
+  const OWNER = getOwner();
+
+  const state = { topics: [], votes: {}, presence: new Set() };
+
+  function el(id) { return document.getElementById(id); }
+
+  function render() {
+    const list = el("topic-list");
+    list.innerHTML = "";
+    if (state.topics.length === 0) {
+      list.innerHTML = '<p class="text-slate-400 italic">No agenda topics yet. Commissioner, add the first one.</p>';
+    }
+    state.topics.forEach(t => {
+      const votes = state.votes[t.id] || {};
+      const ups = Object.values(votes).filter(v => v === "up").length;
+      const downs = Object.values(votes).filter(v => v === "down").length;
+      const mine = votes[OWNER];
+      const card = document.createElement("div");
+      card.className = "bg-slate-900 border border-slate-700 rounded-xl p-5 mb-4";
+      card.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <h3 class="text-xl font-bold text-amber-300">${t.title}</h3>
+            <p class="text-slate-300 mt-1">${t.description || ""}</p>
+            <p class="text-xs text-slate-500 mt-2">Added by ${t.addedBy || "unknown"} &middot; ${t.status === "closed" ? "Voting closed" : "Voting open"}</p>
+          </div>
+          <div class="flex gap-2">
+            <button data-vote="up" data-id="${t.id}" class="px-4 py-2 rounded-lg font-bold ${mine === "up" ? "bg-green-500 text-white" : "bg-slate-700 text-slate-200 hover:bg-green-600"}">&#128077; ${ups}</button>
+            <button data-vote="down" data-id="${t.id}" class="px-4 py-2 rounded-lg font-bold ${mine === "down" ? "bg-red-500 text-white" : "bg-slate-700 text-slate-200 hover:bg-red-600"}">&#128078; ${downs}</button>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2 items-center">
+          <input id="cmt-${t.id}" type="text" placeholder="Add a comment..." class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm">
+          <button data-cmt="${t.id}" class="px-3 py-2 bg-amber-500 text-slate-950 rounded font-bold text-sm">Post</button>
+        </div>
+        <div id="comments-${t.id}" class="mt-2 text-sm text-slate-300"></div>
+      `;
+      list.appendChild(card);
+    });
+    el("presence-count").textContent = state.presence.size;
+    el("owner-name").textContent = OWNER;
+  }
+
+  async function addTopic() {
+    const title = el("new-title").value.trim();
+    const description = el("new-desc").value.trim();
+    if (!title) return;
+    await addDoc(TOPICS, { title, description, status: "open", addedBy: OWNER, createdAt: serverTimestamp() });
+    el("new-title").value = "";
+    el("new-desc").value = "";
+  }
+
+  async function castVote(topicId, dir) {
+    const votesCol = collection(db, "agenda", topicId, "votes");
+    const q = query(votesCol, orderBy("__name__"));
+    const snap = await getDocs(votesCol);
+    const mine = snap.docs.find(d => d.data().owner === OWNER);
+    if (mine) {
+      await updateDoc(doc(db, "agenda", topicId, "votes", mine.id), { direction: dir, at: serverTimestamp() });
+    } else {
+      await addDoc(votesCol, { owner: OWNER, direction: dir, at: serverTimestamp() });
+    }
+  }
+
+  async function postComment(topicId) {
+    const input = el(`cmt-${topicId}`);
+    const text = input.value.trim();
+    if (!text) return;
+    await addDoc(collection(db, "agenda", topicId, "comments"), { owner: OWNER, text, at: serverTimestamp() });
+    input.value = "";
+  }
+
+  async function toggleStatus(topicId, status) {
+    await updateDoc(doc(db, "agenda", topicId), { status });
+  }
+
+  // Live listeners
+  onSnapshot(query(TOPICS, orderBy("createdAt")), snap => {
+    state.topics = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.topics.forEach(t => {
+      onSnapshot(collection(db, "agenda", t.id, "votes"), vsnap => {
+        state.votes[t.id] = {};
+        vsnap.docs.forEach(v => { state.votes[t.id][v.data().owner] = v.data().direction; });
+        render();
+      });
+      onSnapshot(collection(db, "agenda", t.id, "comments"), csnap => {
+        const box = el(`comments-${t.id}`);
+        if (!box) return;
+        box.innerHTML = csnap.docs.map(c => `<div class="mt-1"><span class="text-amber-400 font-bold">${c.data().owner}:</span> ${c.data().text}</div>`).join("");
+      });
+    });
+    render();
+  });
+
+  // Presence: simple heartbeat doc
+  const presCol = collection(db, "presence");
+  setInterval(() => {
+    addDoc(presCol, { owner: OWNER, at: serverTimestamp() }).then(ref => {
+      setTimeout(() => deleteDoc(ref), 60000);
+    });
+  }, 30000);
+  onSnapshot(presCol, snap => {
+    const now = Date.now();
+    state.presence = new Set(snap.docs.filter(d => {
+      const at = d.data().at && d.data().at.toDate ? d.data().at.toDate().getTime() : 0;
+      return (now - at) < 90000;
+    }).map(d => d.data().owner));
+    render();
+  });
+
+  document.addEventListener("click", e => {
+    const vb = e.target.closest("[data-vote]");
+    if (vb) castVote(vb.dataset.id, vb.dataset.vote);
+    const cb = e.target.closest("[data-cmt]");
+    if (cb) postComment(cb.dataset.cmt);
+    const sb = e.target.closest("[data-status]");
+    if (sb) toggleStatus(sb.dataset.id, sb.dataset.status);
+  });
+  el("add-topic-btn").addEventListener("click", addTopic);
 </script>
 </head>
-<body>
-  <h1>Owner's Suite</h1>
-  <p>Firebase is connected. Agenda and voting logic coming next.</p>
+<body class="bg-slate-950 text-slate-100 p-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-amber-400">Owner's Box</h1>
+        <p class="text-slate-400">32-Team Offseason Meeting &middot; Signed in as <span id="owner-name" class="text-amber-300 font-bold"></span></p>
+      </div>
+      <div class="text-right">
+        <p class="text-sm text-slate-300">Owners online: <span id="presence-count" class="text-amber-300 font-bold">0</span></p>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 mb-6">
+      <h2 class="text-lg font-bold text-amber-300 mb-3">Commissioner: Add Agenda Topic</h2>
+      <input id="new-title" type="text" placeholder="Topic title" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2">
+      <textarea id="new-desc" placeholder="Description (optional)" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2" rows="2"></textarea>
+      <button id="add-topic-btn" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg hover:bg-amber-400">Add Topic</button>
+    </div>
+
+    <div id="topic-list"></div>
+  </div>
 </body>
 </html>
