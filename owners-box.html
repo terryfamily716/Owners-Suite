@@ -26,6 +26,7 @@
 
   const TOPICS = collection(db, "agenda");
   const LS_KEY = "ownersuite_owner";
+  const COMMISSIONER = "Larry Terry";
 
   function getOwner() {
     let o = localStorage.getItem(LS_KEY);
@@ -36,6 +37,7 @@
     return o;
   }
   const OWNER = getOwner();
+  const IS_COMMISSIONER = OWNER === COMMISSIONER;
 
   const state = { topics: [], votes: {}, presence: new Set() };
 
@@ -69,6 +71,8 @@
         <div class="mt-3 flex flex-wrap gap-2 items-center">
           <input id="cmt-${t.id}" type="text" placeholder="Add a comment..." class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm">
           <button data-cmt="${t.id}" class="px-3 py-2 bg-amber-500 text-slate-950 rounded font-bold text-sm">Post</button>
+          ${IS_COMMISSIONER ? `<button data-del="${t.id}" class="px-3 py-2 bg-red-700 text-white rounded font-bold text-sm">Delete</button>` : ""}
+          ${IS_COMMISSIONER ? `<button data-status="${t.id}" data-val="${t.status === "closed" ? "open" : "closed"}" class="px-3 py-2 bg-slate-600 text-white rounded font-bold text-sm">${t.status === "closed" ? "Reopen Voting" : "Close Voting"}</button>` : ""}
         </div>
         <div id="comments-${t.id}" class="mt-2 text-sm text-slate-300"></div>
       `;
@@ -111,6 +115,18 @@
     await updateDoc(doc(db, "agenda", topicId), { status });
   }
 
+  async function deleteTopic(topicId) {
+    if (!IS_COMMISSIONER) return;
+    if (!confirm("Delete this topic and all its votes and comments?")) return;
+    const votesCol = collection(db, "agenda", topicId, "votes");
+    const commentsCol = collection(db, "agenda", topicId, "comments");
+    const vSnap = await getDocs(votesCol);
+    for (const v of vSnap.docs) await deleteDoc(v.ref);
+    const cSnap = await getDocs(commentsCol);
+    for (const c of cSnap.docs) await deleteDoc(c.ref);
+    await deleteDoc(doc(db, "agenda", topicId));
+  }
+
   // Live listeners
   onSnapshot(query(TOPICS, orderBy("createdAt")), snap => {
     state.topics = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -151,7 +167,9 @@
     const cb = e.target.closest("[data-cmt]");
     if (cb) postComment(cb.dataset.cmt);
     const sb = e.target.closest("[data-status]");
-    if (sb) toggleStatus(sb.dataset.id, sb.dataset.status);
+    if (sb) toggleStatus(sb.dataset.id, sb.dataset.val);
+    const db2 = e.target.closest("[data-del]");
+    if (db2) deleteTopic(db2.dataset.del);
   });
   el("add-topic-btn").addEventListener("click", addTopic);
 </script>
