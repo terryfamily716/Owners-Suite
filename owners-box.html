@@ -93,11 +93,14 @@
 
   async function castVote(topicId, dir) {
     const votesCol = collection(db, "agenda", topicId, "votes");
-    const q = query(votesCol, orderBy("__name__"));
     const snap = await getDocs(votesCol);
     const mine = snap.docs.find(d => d.data().owner === OWNER);
     if (mine) {
-      await updateDoc(doc(db, "agenda", topicId, "votes", mine.id), { direction: dir, at: serverTimestamp() });
+      if (mine.data().direction === dir) {
+        await deleteDoc(doc(db, "agenda", topicId, "votes", mine.id));
+      } else {
+        await updateDoc(doc(db, "agenda", topicId, "votes", mine.id), { direction: dir, at: serverTimestamp() });
+      }
     } else {
       await addDoc(votesCol, { owner: OWNER, direction: dir, at: serverTimestamp() });
     }
@@ -109,9 +112,11 @@
     if (!text) return;
     await addDoc(collection(db, "agenda", topicId, "comments"), { owner: OWNER, text, at: serverTimestamp() });
     input.value = "";
+    input.value = "";
   }
 
   async function toggleStatus(topicId, status) {
+    await updateDoc(doc(db, "agenda", topicId), { status });
     await updateDoc(doc(db, "agenda", topicId), { status });
   }
 
@@ -119,7 +124,7 @@
     if (!IS_COMMISSIONER) return;
     if (!confirm("Delete this topic and all its votes and comments?")) return;
     const votesCol = collection(db, "agenda", topicId, "votes");
-    const commentsCol = collection(db, "agenda", topicId, "comments");
+    const commentsCol = collection(collection(db, "agenda", topicId, "comments");
     const vSnap = await getDocs(votesCol);
     for (const v of vSnap.docs) await deleteDoc(v.ref);
     const cSnap = await getDocs(commentsCol);
@@ -130,7 +135,7 @@
   // Live listeners
   onSnapshot(query(TOPICS, orderBy("createdAt")), snap => {
     state.topics = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    state.topics.forEach(t => {
+    state.topics.for votes.forEach(t => {
       onSnapshot(collection(db, "agenda", t.id, "votes"), vsnap => {
         state.votes[t.id] = {};
         vsnap.docs.forEach(v => { state.votes[t.id][v.data().owner] = v.data().direction; });
@@ -157,6 +162,7 @@
     state.presence = new Set(snap.docs.filter(d => {
       const at = d.data().at && d.data().at.toDate ? d.data().at.toDate().getTime() : 0;
       return (now - at) < 90000;
+      return (now - at) < 90000;
     }).map(d => d.data().owner));
     render();
   });
@@ -177,6 +183,7 @@
 <body class="bg-slate-950 text-slate-100 p-6">
   <div class="max-w-4xl mx-auto">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div>
         <h1 class="text-3xl font-bold text-amber-400">Owner's Box</h1>
         <p class="text-slate-400">32-Team Offseason Meeting &middot; Signed in as <span id="owner-name" class="text-amber-300 font-bold"></span></p>
@@ -188,8 +195,9 @@
 
     <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 mb-6">
       <h2 class="text-lg font-bold text-amber-300 mb-3">Commissioner: Add Agenda Topic</h2>
-      <input id="new-title" type="text" placeholder="Topic title" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2">
+      <input id="new-title" type="text" placeholder="Topic title" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 mb-2">
       <textarea id="new-desc" placeholder="Description (optional)" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2" rows="2"></textarea>
+      <button id="add-topic-btn" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg hover:bg-amber-400">Add Topic</button>
       <button id="add-topic-btn" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg hover:bg-amber-400">Add Topic</button>
     </div>
 
