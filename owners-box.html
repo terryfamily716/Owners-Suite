@@ -8,7 +8,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
-  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, getDocs, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCTZggU3qyJp8FXPbhEhS3TsjBPpTDrxHw",
@@ -24,24 +24,79 @@
   getAnalytics(app);
   const db = getFirestore(app);
 
-  const TOPICS = collection(db, "agenda");
-  const LS_KEY = "ownersuite_owner";
-  const COMMISSIONER = "Larry Terry";
+  const TEAMS = [
+    "Arizona Cardinals", "Atlanta Falcons", "Baltimore Ravens", "Buffalo Bills",
+    "Carolina Panthers", "Chicago Bears", "Cincinnati Bengals", "Cleveland Browns",
+    "Dallas Cowboys", "Denver Broncos", "Detroit Lions", "Green Bay Packers",
+    "Houston Texans", "Indianapolis Colts", "Jacksonville Jaguars", "Kansas City Chiefs",
+    "Las Vegas Raiders", "Los Angeles Chargers", "Los Angeles Rams", "Miami Dolphins",
+    "Minnesota Vikings", "New England Patriots", "New Orleans Saints", "New York Giants",
+    "New York Jets", "Philadelphia Eagles", "Pittsburgh Steelers", "San Francisco 49ers",
+    "Seattle Seahawks", "Tampa Bay Buccaneers", "Tennessee Titans", "Washington Commanders"
+  ];
 
-  function getOwner() {
-    let o = localStorage.getItem(LS_KEY);
-    if (!o) {
-      o = prompt("Enter your owner name to join the meeting:") || "Anonymous Owner";
-      localStorage.setItem(LS_KEY, o);
-    }
-    return o;
-  }
-  const OWNER = getOwner();
-  const IS_COMMISSIONER = OWNER === COMMISSIONER;
+  const LS_NAME = "ownersuite_name";
+  const LS_TEAM = "ownersuite_team";
+  const COMMISSIONER_NAME = "Larry Terry";
 
-  const state = { topics: [], votes: {}, presence: new Set() };
+  let OWNER = localStorage.getItem(LS_NAME) || "";
+  let TEAM = localStorage.getItem(LS_TEAM) || "";
+  let IS_COMMISH = false;
+  let IS_CO_COMMISH = false;
+
+  const state = { topics: [], votes: {}, presence: new Set(), owners: {} };
 
   function el(id) { return document.getElementById(id); }
+
+  function updateRoles() {
+    IS_COMMISH = OWNER === COMMISSIONER_NAME;
+    IS_CO_COMMISH = TEAM === "Tampa Bay Buccaneers";
+  }
+
+  async function ensureLogin() {
+    if (!OWNER) {
+      OWNER = prompt("Enter your name to join the Owner's Box:") || "Anonymous";
+      localStorage.setItem(LS_NAME, OWNER);
+    }
+    if (!TEAM) {
+      const select = document.createElement("select");
+      select.id = "team-select-temp";
+      select.className = "bg-slate-800 border border-slate-600 rounded px-3 py-2 text-white";
+      select.innerHTML = '<option value="">-- Claim your NFL team --</option>' + TEAMS.map(t => `<option value="${t}">${t}</option>`).join("");
+      const div = document.createElement("div");
+      div.className = "fixed inset-0 bg-black/70 flex items-center justify-center z-50";
+      div.innerHTML = `<div class="bg-slate-900 p-6 rounded-xl border border-amber-500 max-w-md w-full"><h2 class="text-xl font-bold text-amber-300 mb-4">Claim Your Team</h2><p class="text-slate-300 mb-3">Signed in as <strong>${OWNER}</strong></p></div>`;
+      div.querySelector("div").appendChild(select);
+      const btn = document.createElement("button");
+      btn.textContent = "Claim Team";
+      btn.className = "mt-4 px-5 py-2 bg-amber-500 text-slate-950 font-bold rounded";
+      btn.onclick = async () => {
+        TEAM = select.value;
+        if (!TEAM) return alert("Please select a team");
+        localStorage.setItem(LS_TEAM, TEAM);
+        await saveOwnerRecord();
+        div.remove();
+        updateRoles();
+        render();
+      };
+      div.querySelector("div").appendChild(btn);
+      document.body.appendChild(div);
+      return;
+    }
+    updateRoles();
+    await saveOwnerRecord();
+  }
+
+  async function saveOwnerRecord() {
+    if (!OWNER || !TEAM) return;
+    const id = OWNER.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+    await setDoc(doc(db, "owners", id), {
+      name: OWNER,
+      team: TEAM,
+      role: IS_COMMISH ? "commissioner" : (IS_CO_COMMISH ? "co-commissioner" : "owner"),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
 
   function render() {
     const list = el("topic-list");
@@ -68,25 +123,43 @@
             <button data-vote="down" data-id="${t.id}" class="px-4 py-2 rounded-lg font-bold ${mine === "down" ? "bg-red-500 text-white" : "bg-slate-700 text-slate-200 hover:bg-red-600"}">&#128078; ${downs}</button>
           </div>
         </div>
-        <div class="mt-3 flex flex-wrap gap-2 items-center">
-          <input id="cmt-${t.id}" type="text" placeholder="Add a comment..." class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm">
-          <button data-cmt="${t.id}" class="px-3 py-2 bg-amber-500 text-slate-950 rounded font-bold text-sm">Post</button>
-          ${IS_COMMISSIONER ? `<button data-del="${t.id}" class="px-3 py-2 bg-red-700 text-white rounded font-bold text-sm">Delete</button>` : ""}
-          ${IS_COMMISSIONER ? `<button data-status="${t.id}" data-val="${t.status === "closed" ? "open" : "closed"}" class="px-3 py-2 bg-slate-600 text-white rounded font-bold text-sm">${t.status === "closed" ? "Reopen Voting" : "Close Voting"}</button>` : ""}
+        <div class="mt-4 border-t border-slate-700 pt-3">
+          <p class="text-sm font-bold text-amber-300 mb-2">Discussion</p>
+          <div id="comments-${t.id}" class="max-h-40 overflow-y-auto text-sm text-slate-300 mb-2 bg-slate-950 rounded p-2"></div>
+          <div class="flex gap-2">
+            <input id="cmt-${t.id}" type="text" placeholder="Type a message about this topic..." class="flex-1 bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm">
+            <button data-cmt="${t.id}" class="px-3 py-2 bg-amber-500 text-slate-950 rounded font-bold text-sm">Send</button>
+          </div>
         </div>
-        <div id="comments-${t.id}" class="mt-2 text-sm text-slate-300"></div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          ${(IS_COMMISH || IS_CO_COMMISH) ? `<button data-del="${t.id}" class="px-3 py-2 bg-red-700 text-white rounded font-bold text-sm">Delete Topic</button>` : ""}
+          ${(IS_COMMISH || IS_CO_COMMISH) ? `<button data-status="${t.id}" data-val="${t.status === "closed" ? "open" : "closed"}" class="px-3 py-2 bg-slate-600 text-white rounded font-bold text-sm">${t.status === "closed" ? "Reopen Voting" : "Close Voting"}</button>` : ""}
+        </div>
       `;
       list.appendChild(card);
     });
+
+    // Owner roster + unassign
+    const roster = el("owner-roster");
+    if (roster) {
+      roster.innerHTML = Object.values(state.owners).map(o => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-800 text-sm">
+          <span>${o.name} <span class="text-amber-400">(${o.team || "unassigned"})</span> ${o.role === "commissioner" || o.role === "co-commissioner" ? `<span class="text-xs bg-amber-600 text-white px-1 rounded">${o.role}</span>` : ""}</span>
+          ${(IS_COMMISH || IS_CO_COMMISH) && o.name !== OWNER ? `<button data-unassign="${o.name}" class="text-xs text-red-400 hover:underline">Unassign</button>` : ""}
+        </div>
+      `).join("") || "<p class="text-slate-500 text-sm">No owners claimed yet.</p>";
+    }
+
     el("presence-count").textContent = state.presence.size;
-    el("owner-name").textContent = OWNER;
+    el("owner-name").textContent = OWNER + (TEAM ? ` (${TEAM})` : "");
+    el("role-badge").textContent = IS_COMMISH ? "Commissioner" : (IS_CO_COMMISH ? "Co-Commissioner" : "Owner");
   }
 
   async function addTopic() {
     const title = el("new-title").value.trim();
     const description = el("new-desc").value.trim();
     if (!title) return;
-    await addDoc(TOPICS, { title, description, status: "open", addedBy: OWNER, createdAt: serverTimestamp() });
+    await addDoc(collection(db, "agenda"), { title, description, status: "open", addedBy: OWNER, createdAt: serverTimestamp() });
     el("new-title").value = "";
     el("new-desc").value = "";
   }
@@ -112,19 +185,17 @@
     if (!text) return;
     await addDoc(collection(db, "agenda", topicId, "comments"), { owner: OWNER, text, at: serverTimestamp() });
     input.value = "";
-    input.value = "";
   }
 
   async function toggleStatus(topicId, status) {
     await updateDoc(doc(db, "agenda", topicId), { status });
-    await updateDoc(doc(db, "agenda", topicId), { status });
   }
 
   async function deleteTopic(topicId) {
-    if (!IS_COMMISSIONER) return;
+    if (!(IS_COMMISH || IS_CO_COMMISH)) return;
     if (!confirm("Delete this topic and all its votes and comments?")) return;
     const votesCol = collection(db, "agenda", topicId, "votes");
-    const commentsCol = collection(collection(db, "agenda", topicId, "comments");
+    const commentsCol = collection(db, "agenda", topicId, "comments");
     const vSnap = await getDocs(votesCol);
     for (const v of vSnap.docs) await deleteDoc(v.ref);
     const cSnap = await getDocs(commentsCol);
@@ -132,10 +203,17 @@
     await deleteDoc(doc(db, "agenda", topicId));
   }
 
-  // Live listeners
-  onSnapshot(query(TOPICS, orderBy("createdAt")), snap => {
+  async function unassignOwner(name) {
+    if (!(IS_COMMISH || IS_CO_COMMISH)) return;
+    if (!confirm(`Unassign ${name} from their team?`)) return;
+    const id = name.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+    await updateDoc(doc(db, "owners", id), { team: null, role: "owner" });
+  }
+
+  // Listeners
+  onSnapshot(query(collection(db, "agenda"), orderBy("createdAt")), snap => {
     state.topics = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    state.topics.for votes.forEach(t => {
+    state.topics.forEach(t => {
       onSnapshot(collection(db, "agenda", t.id, "votes"), vsnap => {
         state.votes[t.id] = {};
         vsnap.docs.forEach(v => { state.votes[t.id][v.data().owner] = v.data().direction; });
@@ -144,24 +222,28 @@
       onSnapshot(collection(db, "agenda", t.id, "comments"), csnap => {
         const box = el(`comments-${t.id}`);
         if (!box) return;
-        box.innerHTML = csnap.docs.map(c => `<div class="mt-1"><span class="text-amber-400 font-bold">${c.data().owner}:</span> ${c.data().text}</div>`).join("");
+        box.innerHTML = csnap.docs.map(c => `<div class="mt-1"><span class="text-amber-400 font-bold">${c.data().owner}:</span> ${c.data().text}</div>`).join("") || "<span class="text-slate-500">No messages yet.</span>";
+        box.scrollTop = box.scrollHeight;
       });
     });
     render();
   });
 
-  // Presence: simple heartbeat doc
+  onSnapshot(collection(db, "owners"), snap => {
+    state.owners = {};
+    snap.docs.forEach(d => { state.owners[d.data().name] = d.data(); });
+    render();
+  });
+
+  // Presence
   const presCol = collection(db, "presence");
   setInterval(() => {
-    addDoc(presCol, { owner: OWNER, at: serverTimestamp() }).then(ref => {
-      setTimeout(() => deleteDoc(ref), 60000);
-    });
+    if (OWNER) addDoc(presCol, { owner: OWNER, at: serverTimestamp() }).then(ref => setTimeout(() => deleteDoc(ref), 60000));
   }, 30000);
   onSnapshot(presCol, snap => {
     const now = Date.now();
     state.presence = new Set(snap.docs.filter(d => {
-      const at = d.data().at && d.data().at.toDate ? d.data().at.toDate().getTime() : 0;
-      return (now - at) < 90000;
+      const at = d.data().at?.toDate ? d.data().at.toDate().getTime() : 0;
       return (now - at) < 90000;
     }).map(d => d.data().owner));
     render();
@@ -176,17 +258,20 @@
     if (sb) toggleStatus(sb.dataset.id, sb.dataset.val);
     const db2 = e.target.closest("[data-del]");
     if (db2) deleteTopic(db2.dataset.del);
+    const ub = e.target.closest("[data-unassign]");
+    if (ub) unassignOwner(ub.dataset.unassign);
   });
-  el("add-topic-btn").addEventListener("click", addTopic);
+  el("add-topic-btn")?.addEventListener("click", addTopic);
+
+  ensureLogin().then(() => render());
 </script>
 </head>
 <body class="bg-slate-950 text-slate-100 p-6">
   <div class="max-w-4xl mx-auto">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div>
         <h1 class="text-3xl font-bold text-amber-400">Owner's Box</h1>
-        <p class="text-slate-400">32-Team Offseason Meeting &middot; Signed in as <span id="owner-name" class="text-amber-300 font-bold"></span></p>
+        <p class="text-slate-400">32-Team Offseason Meeting &middot; Signed in as <span id="owner-name" class="text-amber-300 font-bold"></span> <span id="role-badge" class="text-xs bg-amber-600 text-white px-2 py-0.5 rounded ml-1"></span></p>
       </div>
       <div class="text-right">
         <p class="text-sm text-slate-300">Owners online: <span id="presence-count" class="text-amber-300 font-bold">0</span></p>
@@ -194,11 +279,15 @@
     </div>
 
     <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 mb-6">
-      <h2 class="text-lg font-bold text-amber-300 mb-3">Commissioner: Add Agenda Topic</h2>
+      <h2 class="text-lg font-bold text-amber-300 mb-3">Commissioner / Co-Commissioner: Add Agenda Topic</h2>
       <input id="new-title" type="text" placeholder="Topic title" class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 mb-2">
       <textarea id="new-desc" placeholder="Description (optional)" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2" rows="2"></textarea>
       <button id="add-topic-btn" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg hover:bg-amber-400">Add Topic</button>
-      <button id="add-topic-btn" class="px-5 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg hover:bg-amber-400">Add Topic</button>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 mb-6">
+      <h2 class="text-lg font-bold text-amber-300 mb-3">Owner Roster</h2>
+      <div id="owner-roster" class="text-sm"></div>
     </div>
 
     <div id="topic-list"></div>
